@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة بابلز عن لجين 💖</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap');
+        body { margin: 0; font-family: 'Cairo', sans-serif; background: #c2f0fc; overflow-x: hidden; text-align: center; }
+        header { background: #ffcbf2; padding: 15px; border-bottom: 4px solid #a2d2ff; }
+        .bubbles-img { width: 130px; margin-top: 15px; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .intro-text { color: #ff5c8d; font-size: 18px; margin: 10px 20px; line-height: 1.6; }
+        #game-container { background: white; border-radius: 25px; margin: 20px auto; padding: 20px; width: 85%; max-width: 400px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .scratch-box { position: relative; width: 100%; height: 100px; margin-bottom: 15px; background: #f0f0f0; border-radius: 15px; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 2px dashed #ffafcc; }
+        .question-text { font-size: 18px; color: #4a4e69; padding: 10px; z-index: 1; }
+        canvas { position: absolute; top: 0; left: 0; cursor: crosshair; z-index: 2; touch-action: none; }
+        input { width: 85%; padding: 12px; border: 2px solid #ffafcc; border-radius: 15px; font-size: 16px; margin-bottom: 10px; text-align: center; outline: none; }
+        button { background: #ff5c8d; color: white; border: none; padding: 12px 30px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 16px; }
+        .heart { position: absolute; bottom: -50px; font-size: 30px; animation: fly 4s linear forwards; pointer-events: none; }
+        @keyframes fly { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<header><h2 style="color: #ff5c8d; margin:0;">لعبة بابلز الذكية 🐾</h2></header>
+<img src="https://i.postimg.cc/mD3m9v7v/bubbles.jpg" class="bubbles-img">
+<p class="intro-text" id="bubbles-talk">"يا أهلاً! أنا بابلز 💖 امسح المربع لتقرأ سؤالي عن لجين!"</p>
+
+<div id="game-container">
+    <div class="scratch-box" id="scratch-box">
+        <div class="question-text" id="q-text">السؤال بيظهر هون</div>
+        <canvas id="scratch-canvas"></canvas>
+    </div>
+    <input type="text" id="ans-input" placeholder="اكتب إجابتك هون...">
+    <br>
+    <button onclick="handleNext()">إرسال الإجابة 🚀</button>
+</div>
+
+<script>
+    const questions = [
+        "1- أول شي خطر ببالك بس شفت اسم لجين؟",
+        "2- أوصف لجين بـ 3 كلمات؟",
+        "3- موقف بينا ما تنساه؟",
+        "4- لجين شخصية ....؟ (جاوب حسب رأيك)",
+        "5- أكتر صفة حلوة بلجين؟",
+        "6- بدك تحكي أي شي للجين؟"
+    ];
+    let currentIdx = 0;
+    const canvas = document.getElementById('scratch-canvas');
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
+
+    function initScratch() {
+        const box = document.getElementById('scratch-box');
+        canvas.width = box.offsetWidth;
+        canvas.height = box.offsetHeight;
+        ctx.fillStyle = '#bdc3c7'; // لون التغطية
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        document.getElementById('q-text').innerText = questions[currentIdx];
+    }
+
+    function scratch(e) {
+        if (!isDrawing) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX || e.touches[0].clientX) - rect.left;
+        const y = (e.clientY || e.touches[0].clientY) - rect.top;
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI * 2); ctx.fill();
+    }
+
+    canvas.addEventListener('mousedown', () => isDrawing = true);
+    canvas.addEventListener('touchstart', (e) => { isDrawing = true; e.preventDefault(); });
+    window.addEventListener('mouseup', () => isDrawing = false);
+    canvas.addEventListener('mousemove', scratch);
+    canvas.addEventListener('touchmove', scratch);
+
+    function handleNext() {
+        if (document.getElementById('ans-input').value.trim() === "") return;
+        for(let i=0; i<10; i++) setTimeout(() => {
+            const h = document.createElement("div"); h.className = "heart"; h.textContent = "💖";
+            h.style.left = Math.random() * 90 + "vw"; document.body.appendChild(h);
+            setTimeout(() => h.remove(), 4000);
+        }, i*150);
+        currentIdx++;
+        if (currentIdx < questions.length) {
+            document.getElementById('ans-input').value = "";
+            initScratch();
+        } else {
+            document.getElementById('game-container').innerHTML = "<h3>شكراً! بابلز وصلت كل شي للجين 💖</h3>";
+        }
+    }
+    window.onload = initScratch;
+</script>
+</body>
+</html>
